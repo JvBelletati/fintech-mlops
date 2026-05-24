@@ -1,0 +1,22 @@
+# ============================================================
+# pyproject.toml — configuração de ferramentas (ruff, pytest)
+# Centralizar configs aqui evita poluir a raiz com .ruff.toml, pytest.ini etc.
+# ============================================================
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = ["notebooks", "venv", ".venv", "mlruns"]
+
+[tool.ruff.lint]
+# E/W: pycodestyle, F: pyflakes, I: isort, B: flake8-bugbear, UP: pyupgrade
+select = ["E", "W", "F", "I", "B", "UP"]
+ignore = ["E501"]  # line-too-long (já controlado por line-length)
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+addopts = "-v --tb=short --strict-markers"
+markers = [
+    "slow: testes lentos (treino completo, etc.)",
+]

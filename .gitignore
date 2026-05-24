@@ -1,0 +1,71 @@
+# ============================================================
+# .gitignore — Fintech MLOps
+# Regra de ouro: dados, segredos e artefatos pesados NÃO vão pro Git.
+# Eles serão gerenciados pelo DVC ou pelo MLflow.
+# ============================================================
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# --- Ambientes virtuais ---
+venv/
+env/
+.venv/
+.env
+
+# --- IDEs / Editores ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# --- Dados (vão pro DVC, não pro Git) ---
+# Ignoramos os arquivos de dados em si, mas PRECISAMOS deixar passar:
+#   - .gitkeep        (mantém a pasta versionada mesmo vazia)
+#   - *.dvc           (ponteiros do DVC — esses VÃO pro Git)
+#   - .gitignore      (o próprio DVC cria um .gitignore dentro da pasta)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/raw/*.dvc
+!data/processed/*.dvc
+!data/raw/.gitignore
+!data/processed/.gitignore
+
+# --- Modelos e artefatos (vão pro MLflow Registry) ---
+models/*
+!models/.gitkeep
+mlruns/
+mlartifacts/
+mlflow.db
+
+# --- Logs ---
+logs/
+*.log
+
+# --- Segredos (NUNCA commitar credenciais) ---
+.env.local
+secrets.yaml
+*.pem
+*.key
+
+# --- Docker ---
+.dockerignore

@@ -1,0 +1,5 @@
+outs:
+- md5: 9beda643b6cdde488cd4dde92996b28f
+  size: 1803672
+  hash: md5
+  path: dados_clientes.csv
