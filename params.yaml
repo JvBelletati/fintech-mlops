@@ -1,0 +1,93 @@
+# ============================================================
+# params.yaml - configuracao central do projeto
+# ============================================================
+
+seed: 42
+
+paths:
+  raw_data: data/raw/dados_clientes.csv
+  processed_dir: data/processed
+  processed_train: data/processed/train.csv
+  processed_test: data/processed/test.csv
+  sensitive_train: data/processed/sensitive_train.csv
+  sensitive_test: data/processed/sensitive_test.csv
+  models_dir: models
+  reports_dir: reports
+
+preprocess:
+  target_col: Churn
+
+  drop_pii:
+    - CodigoCliente
+    - Titulo
+    - PrimeiroNome
+    - UltimoNome
+    - Endereco
+    - Email
+    - CEP
+
+  sensitive_features:
+    - Sexo
+    - Cidade
+    - UF
+    - UFCompleto
+    - Pais
+    - PaisCompleto
+
+  numeric_features:
+    - Idade
+    - RendaMensal
+    - PercentualUtilizacaoLimite
+    - QtdTransacoesNegadas
+    - AnosDeRelacionamentoBanco
+    - JaUsouChequeEspecial
+    - QtdEmprestimos
+    - NumeroAtendimentos
+    - TMA
+    - IndiceSatisfacao
+    - Saldo
+    - CLTV
+
+  categorical_features:
+    - CanalPref
+
+split:
+  test_size: 0.2
+  stratify: true
+
+models:
+  logistic_regression:
+    type: LogisticRegression
+    params:
+      C: 1.0
+      max_iter: 1000
+      class_weight: balanced
+      solver: lbfgs
+
+  random_forest:
+    type: RandomForestClassifier
+    params:
+      n_estimators: 200
+      max_depth: 10
+      min_samples_split: 10
+      class_weight: balanced
+      n_jobs: -1
+
+acceptance:
+  metric: roc_auc
+  min_value: 0.70
+
+fairness:
+  min_group_size: 30  # ignora grupos com menos amostras (evita ruido amostral)
+  audit_attributes:
+    - Sexo
+    - UF
+  thresholds:
+    demographic_parity_difference: 0.20  # geografia tem variacao legitima de churn/regiao
+    equalized_odds_difference: 0.10
+    false_negative_rate_disparity: 0.10
+
+mlflow:
+  experiment_name: fintech-churn
+  tracking_uri: file:./mlruns
+  registered_model_name: fintech-churn-classifier
