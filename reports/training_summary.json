@@ -1,0 +1,26 @@
+{
+  "logistic_regression": {
+    "metrics": {
+      "accuracy": 0.9603612644254892,
+      "precision": 0.9910714285714286,
+      "recall": 0.9345182413470533,
+      "f1": 0.9619643716899374,
+      "roc_auc": 0.9607403042856737
+    },
+    "gate_passed": true,
+    "run_id": "de5cfca452d7468b935d31509dde7e4e",
+    "model_card": "C:\\Users\\jvbel\\Downloads\\Projetos\\Fintech_MLOps\\reports\\model_card_logistic_regression.md"
+  },
+  "random_forest": {
+    "metrics": {
+      "accuracy": 0.9603612644254892,
+      "precision": 0.9910714285714286,
+      "recall": 0.9345182413470533,
+      "f1": 0.9619643716899374,
+      "roc_auc": 0.9615249110104114
+    },
+    "gate_passed": true,
+    "run_id": "c47cf9bcd99e4e5a9088ab1a3485cd9d",
+    "model_card": "C:\\Users\\jvbel\\Downloads\\Projetos\\Fintech_MLOps\\reports\\model_card_random_forest.md"
+  }
+}
