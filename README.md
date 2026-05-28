@@ -1,5 +1,9 @@
 # Fintech MLOps — Pipeline de Predição de Churn
 
+[![CI/CD](https://github.com/jvbelletati/fintech-mlops/actions/workflows/ci.yml/badge.svg)](https://github.com/jvbelletati/fintech-mlops/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+
 Pipeline de MLOps de ponta a ponta para prever evasão (churn) de clientes em uma fintech fictícia, com foco em **governança, automação e resiliência**.
 
 > ⚠️ Projeto em construção (portfólio). Cada fase é um commit semântico — veja o histórico do Git para acompanhar a evolução.

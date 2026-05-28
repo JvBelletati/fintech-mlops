@@ -1,0 +1,111 @@
+# ============================================================
+# GitHub Actions - CI/CD do projeto Fintech MLOps
+#
+# Triggers:
+#   - push em main             -> roda lint-test + train
+#   - pull_request em main     -> roda apenas lint-test
+#   - workflow_dispatch        -> permite rodar manualmente (botao na UI)
+# ============================================================
+
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:  # botao "Run workflow" na aba Actions
+
+# Define variaveis comuns a todos os jobs.
+env:
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  # =========================================================================
+  # JOB 1: Lint + testes unitarios
+  # Roda sempre (push ou PR). Rapido (~ 1-2 min).
+  # =========================================================================
+  lint-test:
+    name: Lint & Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout do codigo
+        uses: actions/checkout@v4
+
+      - name: Setup Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Lint com ruff
+        run: ruff check .
+
+      - name: Testes unitarios com pytest
+        run: pytest -v --tb=short
+
+  # =========================================================================
+  # JOB 2: Treino + gate de aceitacao
+  # So roda em push em main (nao em PR) e depende do lint-test passar.
+  # =========================================================================
+  train-and-gate:
+    name: Train & Gate
+    needs: lint-test  # so roda se lint-test passou
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout do codigo
+        uses: actions/checkout@v4
+
+      - name: Setup Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Baixar dataset
+        # No CI nao usamos DVC remoto; baixamos direto do repo original.
+        run: python scripts/download_data.py
+
+      - name: Pre-processamento
+        run: python -m src.data.preprocess
+
+      - name: Treinar + auditar + gate
+        # train.py ja inclui o gate de aceitacao.
+        # Se nenhum modelo passar, o script sai com codigo != 0 e o job falha.
+        run: python -m src.models.train
+
+      - name: Upload dos Model Cards (artifact)
+        # Mesmo se este step falhar, queremos os relatorios para investigacao.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-cards-and-reports
+          path: |
+            reports/*.md
+            reports/*.json
+          retention-days: 30
+
+      - name: Upload dos runs MLflow (artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlflow-runs
+          path: mlruns/
+          retention-days: 7

@@ -11,7 +11,7 @@ Geramos em Markdown porque:
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -64,7 +64,7 @@ def generate_model_card(
     Returns:
         Path do arquivo gerado.
     """
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    now = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
 
     md: list[str] = []
     md.append(f"# Model Card — {model_name}")
@@ -103,7 +103,7 @@ def generate_model_card(
     # ----- Dados de treino -----
     md.append("## 3. Dados de treino")
     md.append("")
-    md.append(f"- **Fonte**: `data/raw/dados_clientes.csv` (versionado via DVC)")
+    md.append("- **Fonte**: `data/raw/dados_clientes.csv` (versionado via DVC)")
     md.append(f"- **Tamanho de treino**: {train_size:,} amostras")
     md.append(f"- **Tamanho de teste**: {test_size:,} amostras")
     md.append("- **Split**: 80/20 estratificado por target")
