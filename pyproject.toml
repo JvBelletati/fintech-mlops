@@ -1,7 +1,4 @@
-# ============================================================
-# pyproject.toml — configuração de ferramentas (ruff, pytest)
-# Centralizar configs aqui evita poluir a raiz com .ruff.toml, pytest.ini etc.
-# ============================================================
+# Centraliza configs de ferramentas (ruff, pytest).
 
 [tool.ruff]
 line-length = 100
@@ -11,7 +8,9 @@ exclude = ["notebooks", "venv", ".venv", "mlruns"]
 [tool.ruff.lint]
 # E/W: pycodestyle, F: pyflakes, I: isort, B: flake8-bugbear, UP: pyupgrade
 select = ["E", "W", "F", "I", "B", "UP"]
-ignore = ["E501"]  # line-too-long (já controlado por line-length)
+# E501: line-too-long (controlado por line-length)
+# UP017: datetime.UTC so funciona em Python 3.11+; preferimos timezone.utc para compat
+ignore = ["E501", "UP017"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

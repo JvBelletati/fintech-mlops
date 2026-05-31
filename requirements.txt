@@ -23,6 +23,7 @@ fairlearn==0.11.0
 fastapi==0.115.0
 uvicorn[standard]==0.30.6
 pydantic==2.9.2
+httpx==0.27.2  # usado pelo TestClient do FastAPI (testes)
 
 # --- Monitoramento e drift (Fase 6) ---
 evidently==0.4.33

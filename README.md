@@ -41,11 +41,11 @@ A "FIAP Fintech" validou um MVP de modelo de churn e quer industrializá-lo. A d
 
 | Fase | Conteúdo | Status |
 |------|----------|--------|
-| 1 | Estruturação do código + DVC | em construção |
-| 2 | Pipeline de treino + MLflow | pendente |
-| 3 | Fairness + Model Card | pendente |
-| 4 | CI/CD com GitHub Actions | pendente |
-| 5 | Docker + FastAPI | pendente |
+| 1 | Estruturação do código + DVC | ✅ |
+| 2 | Pipeline de treino + MLflow | ✅ |
+| 3 | Fairness + Model Card | ✅ |
+| 4 | CI/CD com GitHub Actions | ✅ |
+| 5 | Docker + FastAPI | ✅ |
 | 6 | Monitoramento + drift | pendente |
 
 ## Stack
