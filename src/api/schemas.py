@@ -20,10 +20,10 @@ class ClienteInput(BaseModel):
     QtdEmprestimos: int = Field(..., ge=0, description="Quantidade de emprestimos ativos")
     NumeroAtendimentos: int = Field(..., ge=0, description="Atendimentos no SAC nos ultimos 12 meses")
     TMA: float = Field(..., ge=0, description="Tempo medio de atendimento (segundos)")
-    IndiceSatisfacao: int = Field(..., ge=1, le=5, description="NPS de 1 a 5")
+    IndiceSatisfacao: int = Field(..., ge=0, le=5, description="Indice de satisfacao (0 a 5)")
     Saldo: float = Field(..., description="Saldo atual em conta (pode ser negativo)")
     CLTV: float = Field(..., ge=0, description="Customer Lifetime Value")
-    CanalPref: Literal["Push", "Email", "SMS", "App", "Telefone"] = Field(
+    CanalPref: Literal["Push", "Email", "SMS", "Ligacao"] = Field(
         ..., description="Canal de comunicacao preferido"
     )
 
@@ -53,7 +53,6 @@ class ClienteInput(BaseModel):
 class PredictionOutput(BaseModel):
     """Resposta do endpoint /predict."""
 
-    # Pydantic v2 reserva o prefixo `model_` por default; liberamos aqui.
     model_config = {"protected_namespaces": ()}
 
     probability: float = Field(..., ge=0, le=1, description="Probabilidade de churn (0 a 1)")

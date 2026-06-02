@@ -1,105 +1,233 @@
-# Fintech MLOps — Pipeline de Predição de Churn
+# Fintech MLOps - Pipeline de Predicao de Churn
 
 [![CI/CD](https://github.com/jvbelletati/fintech-mlops/actions/workflows/ci.yml/badge.svg)](https://github.com/jvbelletati/fintech-mlops/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.11-blue)
+[![Drift Check](https://github.com/jvbelletati/fintech-mlops/actions/workflows/drift-check.yml/badge.svg)](https://github.com/jvbelletati/fintech-mlops/actions/workflows/drift-check.yml)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
+![Status](https://img.shields.io/badge/status-portfolio-orange)
 
-Pipeline de MLOps de ponta a ponta para prever evasão (churn) de clientes em uma fintech fictícia, com foco em **governança, automação e resiliência**.
+Pipeline MLOps **end-to-end** para prever evasao (churn) de clientes de uma fintech ficticia, atendendo aos requisitos de **governanca, performance e excelencia operacional** impostos pela diretoria.
 
-> ⚠️ Projeto em construção (portfólio). Cada fase é um commit semântico — veja o histórico do Git para acompanhar a evolução.
+> **Projeto de portfolio.** Cada fase e um commit semantico no historico do Git, mostrando a evolucao do sistema.
 
-## Sobre o projeto
+---
 
-A "FIAP Fintech" validou um MVP de modelo de churn e quer industrializá-lo. A diretoria impôs três requisitos:
+## Visao Geral
 
-1. **Governança** — o modelo não pode discriminar por gênero ou localidade.
-2. **Performance** — a API precisa responder rápido (consumida pelo app do banco).
-3. **Excelência operacional** — o sistema precisa detectar drift e permitir retreino automático.
+A FIAP Fintech validou um MVP de modelo de churn e quer industrializa-lo. A diretoria impos tres requisitos:
 
-## Arquitetura (visão geral)
+1. **Governanca** - o modelo nao pode discriminar por genero ou localidade.
+2. **Performance** - a API precisa responder rapido (consumida pelo app do banco).
+3. **Excelencia operacional** - o sistema precisa detectar drift e permitir retreino automatico.
+
+Este projeto entrega um sistema completo que cobre desde a estruturacao do codigo ate o monitoramento em producao, integrando 6 fases em um fluxo coeso.
+
+## Arquitetura
 
 ```
-[CSV bruto] --DVC--> [Pré-processamento] --> [Treino + MLflow tracking]
-                                                |
-                                                v
-                            [Avaliação + Fairlearn gate] --falha--> bloqueia
-                                                |
-                                                v sucesso
-                                  [MLflow Registry (Staging)]
-                                                |
-                                                v
-                             [Docker + FastAPI /predict]
-                                                |
-                                                v
-                       [Logs estruturados --> Drift detection (KS test)]
-                                                |
-                                                v alerta
-                                  [Retreino automático via CI]
+                                       params.yaml
+                                            |
+                                            v
+[CSV bruto] --DVC--> [Preprocess] --> [Pipeline sklearn]
+                          |               |
+                          |               v
+                          |          [Treino + MLflow tracking]
+                          |               |
+                          |               v
+                          |    [Audit Fairlearn -> Gate de governanca]
+                          |       |                   |
+                          |       v sucesso           v falha
+                          |    [MLflow Registry        [BLOQUEIO]
+                          |     alias 'staging']
+                          |       |
+                          |       v
+                          |    [API FastAPI + Docker]
+                          |       |
+                          |       v POST /predict
+                          |    [BackgroundTask: logs/predictions.jsonl]
+                          |       |
+                          v       v
+                   [train.csv]  [predictions.jsonl]
+                          |       |
+                          +---+---+
+                              |
+                              v
+                  [KS + chi2 (scipy)]
+                              |
+                              v drift detectado
+                  [Flag + Webhook + dispatch CI/CD]
+                              |
+                              v
+                       [Retreino automatico]
 ```
-
-## Fases do projeto
-
-| Fase | Conteúdo | Status |
-|------|----------|--------|
-| 1 | Estruturação do código + DVC | ✅ |
-| 2 | Pipeline de treino + MLflow | ✅ |
-| 3 | Fairness + Model Card | ✅ |
-| 4 | CI/CD com GitHub Actions | ✅ |
-| 5 | Docker + FastAPI | ✅ |
-| 6 | Monitoramento + drift | pendente |
 
 ## Stack
 
-- **Linguagem**: Python 3.11
-- **ML**: scikit-learn, pandas, numpy
-- **Tracking/Registry**: MLflow
-- **Versionamento de dados**: DVC
-- **Fairness**: Fairlearn
-- **API**: FastAPI + Uvicorn
-- **Containerização**: Docker
-- **CI/CD**: GitHub Actions
-- **Drift**: Evidently + Kolmogorov-Smirnov (scipy)
+| Camada | Ferramenta |
+|---|---|
+| Linguagem | Python 3.11 |
+| ML | scikit-learn, pandas, numpy |
+| Tracking + Registry | MLflow 2.16 |
+| Versionamento de dados | DVC 3.58+ |
+| Governanca / Fairness | Fairlearn 0.11 |
+| API | FastAPI 0.115 + Uvicorn |
+| Containerizacao | Docker (multi-stage) |
+| CI/CD | GitHub Actions |
+| Deteccao de drift | scipy (KS + chi2) + Evidently |
+| Qualidade de codigo | ruff (lint) + pytest (43 testes) |
 
-## Como rodar (placeholder — atualizado em cada fase)
+## Quick Start
 
-```bash
-# Clonar o repo
-git clone <url>
-cd Fintech_MLOps
+### Pre-requisitos
+- Python 3.11+
+- Docker Desktop (para a Fase 5)
+- Git
 
-# Criar ambiente virtual e instalar dependências
+### Setup
+
+```powershell
+# Clonar
+git clone https://github.com/jvbelletati/fintech-mlops.git
+cd fintech-mlops
+
+# Ambiente virtual
 python -m venv venv
-source venv/bin/activate  # Linux/Mac
-# .\venv\Scripts\activate  # Windows
+.\venv\Scripts\Activate.ps1     # Windows
+source venv/bin/activate         # Linux/Mac
+
 pip install -r requirements.txt
-
-# Baixar os dados (DVC)
-dvc pull
-
-# Rodar treino
-python -m src.models.train
 ```
 
-## Estrutura de diretórios
+Veja [`SETUP.md`](SETUP.md) para instrucoes detalhadas (DVC, GitHub, troubleshooting).
+
+### Pipeline em 3 comandos
+
+```powershell
+python -m src.data.preprocess     # Pre-processamento
+python -m src.models.train        # Treino + fairness + gate + registry
+uvicorn src.api.main:app --reload # API em http://localhost:8000/docs
+```
+
+### Validacao local antes de push
+
+```powershell
+python scripts/check.py
+# Roda ruff + pytest (43 testes). Equivalente ao que o CI roda.
+```
+
+### Docker
+
+```powershell
+docker build -t fintech-churn-api:1.0 .
+docker run --rm -p 8000:8000 -v ${PWD}/mlruns:/app/mlruns fintech-churn-api:1.0
+```
+
+### Simular drift
+
+```powershell
+# Subir API em outro terminal primeiro
+python scripts/simulate_drift.py --n 200
+python scripts/check_drift.py
+# Veja reports/drift_report.json e reports/DRIFT_DETECTED.flag
+```
+
+## Fases do Projeto
+
+| Fase | Conteudo | Status |
+|------|----------|--------|
+| 1 | Estruturacao do codigo + DVC | OK |
+| 2 | Pipeline de treino + MLflow tracking | OK |
+| 3 | Fairness (Fairlearn) + Model Card + gate | OK |
+| 4 | CI/CD com GitHub Actions | OK |
+| 5 | Docker + FastAPI | OK |
+| 6 | Monitoramento + drift detection | OK |
+
+## Como o projeto atende ao desafio
+
+### Governanca
+- Atributos sensiveis (`Sexo`, `UF`, etc.) **NAO entram no modelo** mas sao auditados pelo Fairlearn.
+- Filtro `min_group_size=30` evita falsos positivos em alta cardinalidade (ex: UF com 27 estados).
+- **Gate de bloqueio**: se Demographic Parity, Equalized Odds ou FNR disparity excederem o threshold, o modelo NAO e registrado no MLflow Registry.
+- **Model Card** auto-gerado em Markdown documenta uso, limitacoes, metricas por grupo demografico (ver `reports/model_card_*.md`).
+
+### Performance
+- FastAPI com `lifespan`: modelo carregado uma vez no startup, nao em cada request.
+- Pydantic valida input antes do codigo rodar (rejeita tipos errados com 422).
+- Logging de predicoes via `BackgroundTask` (nao bloqueia a resposta).
+- Docker multi-stage gera imagem de ~400MB (vs ~1.2GB monolitica).
+
+### Excelencia operacional
+- Detector de drift usa KS test (numericas) + chi-square (categoricas).
+- Threshold de aceitacao no `params.yaml` parametriza tudo (seeds, hyperparams, gates).
+- Workflow `drift-check.yml` roda diariamente; se drift, dispara `ci.yml` em cascata (retreino automatico).
+- 43 testes unitarios cobrem preprocess, evaluate, gate, API e deteccao de drift.
+
+## Estrutura
 
 ```
 Fintech_MLOps/
 ├── data/
-│   ├── raw/              # dados originais (DVC)
-│   └── processed/        # dados após pré-processamento
+│   ├── raw/               # CSV original (versionado via DVC)
+│   └── processed/         # train.csv, test.csv (gerado por preprocess)
 ├── src/
-│   ├── data/             # ingestão e limpeza
-│   ├── features/         # engenharia de features
-│   ├── models/           # treino, avaliação, predição
-│   ├── monitoring/       # drift detection
-│   └── api/              # FastAPI
-├── tests/                # testes unitários (pytest)
-├── notebooks/            # exploração inicial
-├── models/               # artefatos (MLflow)
-├── reports/              # model cards, gráficos de fairness
-└── .github/workflows/    # CI/CD
+│   ├── data/              # Ingestao e limpeza
+│   ├── features/          # ColumnTransformer (One-Hot + Scaler)
+│   ├── models/            # Treino, avaliacao
+│   ├── governance/        # Fairlearn audit + gate + Model Card
+│   ├── api/               # FastAPI (main, schemas, model_loader)
+│   ├── monitoring/        # PredictionLogger, drift, alert
+│   └── utils/             # Config, logger
+├── tests/                 # 43 testes unitarios
+├── scripts/               # CLI: download_data, check, simulate_drift, check_drift, fix_mlruns_paths
+├── reports/               # Model Cards, drift_report.json
+├── .github/workflows/
+│   ├── ci.yml             # lint + test + train + gate
+│   └── drift-check.yml    # cron diario, dispara retreino se drift
+├── Dockerfile             # multi-stage build, non-root, healthcheck
+├── docker-entrypoint.sh   # normaliza paths do mlruns para o container
+├── params.yaml            # Configuracao central
+├── pyproject.toml         # Ruff + pytest configs
+├── requirements.txt       # Dependencias com versoes fixas
+└── README.md              # Voce esta aqui
 ```
+
+## Resultados
+
+### Modelos treinados (validacao test set)
+
+| Modelo | AUC | F1 | Gate de governanca |
+|--------|------|------|---------------------|
+| LogisticRegression | 0.9607 | 0.9620 | APROVADO |
+| RandomForestClassifier | 0.9615 | 0.9620 | APROVADO |
+
+> Dataset educacional com target balanceado em ~53%. Em producao real, churn costuma ser 10-20% e exigiria oversampling/undersampling.
+
+### Auditoria de fairness
+
+| Atributo | DPD | EOD | FNR disp | Veredicto |
+|----------|------|------|----------|-----------|
+| Sexo | 0.0003 | 0.0217 | 0.0217 | Justo |
+| UF (15 estados >=30 amostras) | 0.1502 | 0.0938 | 0.0938 | Variacao geografica esperada |
+
+## Licao tecnica: portabilidade do MLflow
+
+O backend `file://` do MLflow grava paths absolutos do host onde foi criado. Isso quebra portabilidade quando o `mlruns/` e montado num container Linux. Solucao implementada: `scripts/fix_mlruns_paths.py` normaliza os paths via entrypoint do Docker.
+
+Em producao real, a recomendacao e usar MLflow tracking server com backend Postgres e artifact store em S3 - paths viram URIs (`s3://...`) que funcionam em qualquer lugar.
+
+## Roadmap (proximos passos)
+
+- [ ] MLflow tracking server (Postgres + S3)
+- [ ] Mitigacao de bias com Fairlearn (`ExponentiatedGradient`)
+- [ ] Hyperparameter tuning com Optuna
+- [ ] Deploy em Kubernetes com Helm chart
+- [ ] Observability com OpenTelemetry + Grafana
+- [ ] Streaming de drift via Kafka + Faust
 
 ## Autor
 
-João Belletati — Projeto de portfólio.
+**Joao Belletati** - [GitHub](https://github.com/jvbelletati) - Projeto de portfolio MLOps.
+
+## Licenca
+
+[MIT](LICENSE) - sinta-se livre para usar como referencia ou base de outros projetos.

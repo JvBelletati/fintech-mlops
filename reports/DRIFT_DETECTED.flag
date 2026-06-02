@@ -1,0 +1,116 @@
+{
+  "detected_at": "2026-06-02T16:53:55.597475+00:00",
+  "report": {
+    "n_features": 13,
+    "n_drifted": 5,
+    "drift_share": 0.38461538461538464,
+    "has_drift": true,
+    "alpha": 0.05,
+    "by_feature": [
+      {
+        "feature": "Idade",
+        "type": "numeric",
+        "statistic": 0.2256544108420128,
+        "p_value": 3.2829155900946395e-09,
+        "drifted": true,
+        "method": "ks"
+      },
+      {
+        "feature": "RendaMensal",
+        "type": "numeric",
+        "statistic": 0.5690801857196637,
+        "p_value": 4.083442405192911e-60,
+        "drifted": true,
+        "method": "ks"
+      },
+      {
+        "feature": "PercentualUtilizacaoLimite",
+        "type": "numeric",
+        "statistic": 0.2789149817907824,
+        "p_value": 6.563877590652767e-14,
+        "drifted": true,
+        "method": "ks"
+      },
+      {
+        "feature": "QtdTransacoesNegadas",
+        "type": "numeric",
+        "statistic": 0.0314247143036544,
+        "p_value": 0.9872792072378892,
+        "drifted": false,
+        "method": "ks"
+      },
+      {
+        "feature": "AnosDeRelacionamentoBanco",
+        "type": "numeric",
+        "statistic": 0.03937586336807736,
+        "p_value": 0.910652606583252,
+        "drifted": false,
+        "method": "ks"
+      },
+      {
+        "feature": "JaUsouChequeEspecial",
+        "type": "numeric",
+        "statistic": 0.009694210724601282,
+        "p_value": 1.0,
+        "drifted": false,
+        "method": "ks"
+      },
+      {
+        "feature": "QtdEmprestimos",
+        "type": "numeric",
+        "statistic": 0.06070388044706769,
+        "p_value": 0.4504804436316823,
+        "drifted": false,
+        "method": "ks"
+      },
+      {
+        "feature": "NumeroAtendimentos",
+        "type": "numeric",
+        "statistic": 0.07163383109549504,
+        "p_value": 0.2566299465781969,
+        "drifted": false,
+        "method": "ks"
+      },
+      {
+        "feature": "TMA",
+        "type": "numeric",
+        "statistic": 0.08156104906512737,
+        "p_value": 0.14093479036200643,
+        "drifted": false,
+        "method": "ks"
+      },
+      {
+        "feature": "IndiceSatisfacao",
+        "type": "numeric",
+        "statistic": 0.246204040657548,
+        "p_value": 6.716249824551646e-11,
+        "drifted": true,
+        "method": "ks"
+      },
+      {
+        "feature": "Saldo",
+        "type": "numeric",
+        "statistic": 0.04541598694942904,
+        "p_value": 0.7980234396333564,
+        "drifted": false,
+        "method": "ks"
+      },
+      {
+        "feature": "CLTV",
+        "type": "numeric",
+        "statistic": 0.03471389132889949,
+        "p_value": 0.9661795756292515,
+        "drifted": false,
+        "method": "ks"
+      },
+      {
+        "feature": "CanalPref",
+        "type": "categorical",
+        "statistic": 147.78540533094568,
+        "p_value": 7.915388512345037e-32,
+        "drifted": true,
+        "method": "chi2"
+      }
+    ]
+  }
+}
