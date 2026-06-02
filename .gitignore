@@ -57,9 +57,10 @@ mlruns/
 mlartifacts/
 mlflow.db
 
-# --- Logs ---
+# --- Logs (predicoes da API vao aqui; rotacao deve ser feita externamente) ---
 logs/
 *.log
+!reports/DRIFT_DETECTED.flag  # exceto o flag de drift, que pode ser commitado
 
 # --- Segredos (NUNCA commitar credenciais) ---
 .env.local
