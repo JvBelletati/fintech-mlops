@@ -10,8 +10,13 @@ on:
   workflow_dispatch:  # botao manual na aba Actions
   schedule:
     # Diariamente as 06:00 UTC (03:00 BRT)
-    # Em producao real seria mais frequente (a cada hora ou em streaming).
     - cron: "0 6 * * *"
+
+# Permissoes explicitas: o GITHUB_TOKEN padrao e read-only,
+# precisamos de actions:write para disparar outro workflow.
+permissions:
+  contents: read
+  actions: write
 
 jobs:
   check-drift:
@@ -39,7 +44,7 @@ jobs:
       - name: Pre-processar (gera train.csv como referencia)
         run: python -m src.data.preprocess
 
-      - name: Baixar logs de predicoes em producao
+      - name: Gerar logs de predicoes simulados com drift
         # Em producao real, esse step baixaria logs do storage central
         # (S3, Datadog, Cloud Logging). Para portfolio, geramos um log
         # simulado a partir do dataset com drift artificial.
@@ -76,10 +81,16 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
-            await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: 'ci.yml',
-              ref: 'main',
-            });
-            console.log('Workflow CI/CD disparado para retreino.');
+            try {
+              await github.rest.actions.createWorkflowDispatch({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: 'ci.yml',
+                ref: 'main',
+              });
+              core.info('Workflow CI/CD disparado para retreino.');
+            } catch (e) {
+              core.warning(`Nao foi possivel disparar workflow: ${e.message}`);
+              core.warning('Verifique: Settings -> Actions -> General -> Workflow permissions');
+              core.warning('Marque: "Read and write permissions" + "Allow GitHub Actions to create and approve pull requests"');
+            }
